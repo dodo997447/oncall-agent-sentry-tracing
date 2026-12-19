@@ -1,0 +1,15 @@
+{
+  "model": "fake-scripted-triage",
+  "note": "Scripted stand-in for a model; mimics a naive first build. Does not read tool results.",
+  "turns": [
+    {"latency_s": 0.6, "text": "Let me start with the error log on web-01.",
+     "tool_calls": [{"name": "tail_error_log", "arguments": {"host": "web-01", "lines": 500}}]},
+    {"latency_s": 0.7, "text": "Lots of upstream connection errors. Let me look at the access log too.",
+     "tool_calls": [{"name": "search_access_log", "arguments": {"host": "web-01"}}]},
+    {"latency_s": 0.8, "text": "Checking host metrics.",
+     "tool_calls": [{"name": "get_metrics", "arguments": {"host": "web-01"}}]},
+    {"latency_s": 0.6, "text": "The app listens on 8080 but nginx connects to 8081. Did something change?",
+     "tool_calls": [{"name": "list_recent_changes", "arguments": {"host": "web-01"}}]},
+    {"latency_s": 1.1, "text": "Root cause: change CHG-412 (14:01 UTC) switched the nginx upstream api_backend on web-01 from 192.0.2.21:8080 to 192.0.2.21:8081. The app only listens on 8080, so every /api request since 14:02 fails with 'connect() failed (111: Connection refused)' and nginx returns 502.\n\nFix: roll back CHG-412 (restore port 8080) and reload nginx, then confirm the 5xx ratio drops below 1%.\nFollow-up: add a config test in the deploy pipeline that checks the upstream port is listening before reload."}
+  ]
+}

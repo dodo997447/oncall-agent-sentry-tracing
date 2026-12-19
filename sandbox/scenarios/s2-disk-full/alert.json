@@ -1,0 +1,11 @@
+{
+  "incident_id": "INC-1043",
+  "fired_at": "2026-12-14T09:00:00Z",
+  "severity": "medium",
+  "title": "Disk /var on edge-02 at 93% (threshold 90%), growing ~1.6 GB/h",
+  "hosts": [
+    "edge-02",
+    "edge-01"
+  ],
+  "service": "static.example.net"
+}

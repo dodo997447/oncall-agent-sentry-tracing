@@ -1,0 +1,12 @@
+{
+  "incident_id": "INC-1045",
+  "fired_at": "2026-12-14T09:45:00Z",
+  "severity": "high",
+  "title": "504 ratio for api.example.com on edge-02 at 12% (threshold 2%)",
+  "hosts": [
+    "edge-02",
+    "web-01",
+    "db-01"
+  ],
+  "service": "api.example.com"
+}

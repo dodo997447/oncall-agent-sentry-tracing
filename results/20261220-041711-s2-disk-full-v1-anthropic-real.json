@@ -1,0 +1,80 @@
+{
+  "scenario": "s2-disk-full",
+  "profile": "v1",
+  "provider": "anthropic",
+  "model": "claude-opus-5-5",
+  "incident_id": "INC-1043",
+  "conversation_id": "INC-1043-v1-3b04c831",
+  "final_text": "**Incident note: INC-1043, /var filling up on edge-02 (static.example.net)**\n\n**Status:** Root cause found. Nothing has been changed yet; the fix needs a decision from the OPS-288 owner.\n\n**Impact / urgency**\n- /var on edge-02 is 93% full (120 GB volume, about 8.4 GB free) and growing about 1.6 GB/h.\n- At that rate it fills up around **14:15Z today** (about 5 hours from 09:05Z). When it's full, nginx can't write logs or cache, and static.example.net on edge-02 will start to fail or slow down.\n\n**Root cause**\nA temporary debug change on edge-02 was never undone. **CHG-398** (2026-12-12 16:20Z, ops-oncall, for ticket OPS-288) did two things, and its note says \"revert after investigation\":\n1. It set the nginx `error_log` level to `debug`.\n2. It turned off log compression in logrotate.\n\nWhat I found:\n- `/var/log/nginx` takes up 71 GB of the 120 GB:\n  - `error.log`: 38.2 GB\n  - `error.log.1`: 22.5 GB\n  - `access.log.1`: 6.1 GB\n- The end of the error log is almost all `[debug]` lines (\"http keepalive handler\", \"posix_memalign\"). There is also a warning: `logrotate: compress disabled by /etc/logrotate.d/nginx override`.\n- Debug logging writes lines for every connection, so the log grows quickly. With compression off, rotated logs stay at full size.\n\nOther notes:\n- `/var/cache/nginx` (31 GB) looks normal.\n- The only edge-01 change, CHG-401 (cache purge moved to 02:00), doesn't explain edge-02's logs. I couldn't check edge-01's disk because the disk tool returned \"FileNotFoundError: edge-01\", so that's still unconfirmed.\n\n**Recommended fix**\n1. **Check with ops-oncall about OPS-288 first.** If they still need debug logs, they can copy what they need, or limit debug logging to specific client IPs (`debug_connection`) instead of all traffic.\n2. **Undo CHG-398 on edge-02:**\n   - Set `error_log` back to the normal level (e.g. `warn`/`error`), test the config with `nginx -t`, then reload nginx (`nginx -s reload`).\n   - Remove the override in `/etc/logrotate.d/nginx` so `compress` / `delaycompress` are back on.\n3. **Free space now**, after step 1:\n   - Compress or delete `error.log.1` (22.5 GB).\n   - Empty the live `error.log` in place with `truncate -s 0`, or rotate it with `logrotate -f`. Don't `rm` it: nginx keeps writing to the deleted file and the space isn't freed.\n4. **Confirm the fix:** /var should stop growing (about 1.6 GB/h now) and drop well below 90%.\n\n**Follow-ups**\n- Temporary changes like this should come with an automatic expiry or a reminder to revert. This one stayed in place for about 41 hours.\n- Consider alerting on how fast `/var/log` is growing, not just on the 90% threshold.\n- Check edge-01's disk another way, since the tool couldn't reach it.",
+  "outcome": "completed",
+  "wall_ms": 14303.817869629711,
+  "model_calls": 3,
+  "model_ms": 14300.437852274626,
+  "tool_ms": 1.874733716249466,
+  "input_tokens": 6162,
+  "output_tokens": 1456,
+  "cache_read_input_tokens": 0,
+  "tokens_estimated": false,
+  "tools": [
+    {
+      "step": 0,
+      "name": "get_disk_usage",
+      "arguments": {
+        "host": "edge-02"
+      },
+      "ok": true,
+      "error_type": null,
+      "duration_ms": 0.6,
+      "result_chars": 770,
+      "raw_chars": 770,
+      "cache_hit": false,
+      "duplicate": false
+    },
+    {
+      "step": 0,
+      "name": "list_recent_changes",
+      "arguments": {
+        "since_hours": 72
+      },
+      "ok": true,
+      "error_type": null,
+      "duration_ms": 0.4,
+      "result_chars": 430,
+      "raw_chars": 430,
+      "cache_hit": false,
+      "duplicate": false
+    },
+    {
+      "step": 0,
+      "name": "get_disk_usage",
+      "arguments": {
+        "host": "edge-01"
+      },
+      "ok": false,
+      "error_type": "InvalidArguments",
+      "duration_ms": 0.3,
+      "result_chars": 26,
+      "raw_chars": 0,
+      "cache_hit": false,
+      "duplicate": false
+    },
+    {
+      "step": 1,
+      "name": "tail_error_log",
+      "arguments": {
+        "host": "edge-02",
+        "lines": 20
+      },
+      "ok": true,
+      "error_type": null,
+      "duration_ms": 0.6,
+      "result_chars": 1469,
+      "raw_chars": 1469,
+      "cache_hit": false,
+      "duplicate": false
+    }
+  ],
+  "tool_calls": 4,
+  "tool_errors": 1,
+  "duplicate_calls": 0
+}

@@ -1,0 +1,11 @@
+{
+  "incident_id": "INC-1044",
+  "fired_at": "2026-12-14T11:00:00Z",
+  "severity": "medium",
+  "title": "TLS certificate for https://shop.example.net/ expires in 5 days",
+  "hosts": [
+    "edge-01",
+    "web-02"
+  ],
+  "service": "shop.example.net"
+}

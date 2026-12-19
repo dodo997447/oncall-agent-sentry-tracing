@@ -1,0 +1,4 @@
+{
+  "incident_id": "INC-1043",
+  "root_cause": "CHG-398 left nginx error_log at debug level and logrotate compression off; error.log grows ~1.6 GB/h."
+}

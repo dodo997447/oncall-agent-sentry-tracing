@@ -1,0 +1,45 @@
+{
+  "host": "edge-02",
+  "captured_at": "2026-12-14T09:05:00Z",
+  "filesystems": [
+    {
+      "mount": "/",
+      "size_gb": 20,
+      "used_percent": 51
+    },
+    {
+      "mount": "/var",
+      "size_gb": 120,
+      "used_percent": 93,
+      "growth_gb_per_hour": 1.6
+    }
+  ],
+  "top_dirs": [
+    {
+      "path": "/var/log/nginx",
+      "size_gb": 71.0,
+      "largest_files": [
+        {
+          "name": "error.log",
+          "size_gb": 38.2
+        },
+        {
+          "name": "error.log.1",
+          "size_gb": 22.5
+        },
+        {
+          "name": "access.log.1",
+          "size_gb": 6.1
+        }
+      ]
+    },
+    {
+      "path": "/var/cache/nginx",
+      "size_gb": 31.0
+    },
+    {
+      "path": "/var/lib",
+      "size_gb": 4.2
+    }
+  ]
+}

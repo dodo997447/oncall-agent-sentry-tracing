@@ -1,0 +1,12 @@
+{
+  "model": "fake-scripted-triage",
+  "note": "Scripted stand-in for a model; mimics the path a model takes with the v2 playbook prompt. Does not read tool results.",
+  "turns": [
+    {"latency_s": 0.6, "text": "Playbook step 1: recent changes on web-01.",
+     "tool_calls": [{"name": "list_recent_changes", "arguments": {"host": "web-01"}}]},
+    {"latency_s": 0.7, "text": "CHG-412 changed the upstream port at 14:01. Confirming with the error log and metrics.",
+     "tool_calls": [{"name": "tail_error_log", "arguments": {"host": "web-01", "lines": 50}},
+                    {"name": "get_metrics", "arguments": {"host": "web-01"}}]},
+    {"latency_s": 0.9, "text": "ROOT CAUSE: CHG-412 (14:01 UTC) pointed the nginx upstream api_backend on web-01 at 192.0.2.21:8081, but the app listens only on 8080.\nEVIDENCE:\n- list_recent_changes: CHG-412 changed 8080 -> 8081 one minute before errors start.\n- tail_error_log: 'connect() failed (111: Connection refused)' to 192.0.2.21:8081 on /api paths.\n- get_metrics: app_listen_ports=[8080]; upstream_connect_errors jump from ~0 to ~400 per 5m.\nFIX NOW: roll back CHG-412 (port 8080) and reload nginx.\nFOLLOW-UP: pre-reload check in the deploy pipeline that the upstream port accepts connections."}
+  ]
+}

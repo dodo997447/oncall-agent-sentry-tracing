@@ -1,0 +1,19 @@
+{
+  "host": "edge-01",
+  "captured_at": "2026-12-14T11:00:00Z",
+  "simulated_latency_s": 0.05,
+  "gauges": {
+    "cpu_percent": 31.0,
+    "load1": 1.1,
+    "waf_blocked_per_min": 12
+  },
+  "series_5m": {
+    "http_5xx_ratio": [
+      0.001,
+      0.001,
+      0.002,
+      0.001,
+      0.001
+    ]
+  }
+}

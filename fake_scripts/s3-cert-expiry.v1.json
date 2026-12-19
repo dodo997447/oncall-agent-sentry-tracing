@@ -1,0 +1,21 @@
+{
+  "model": "fake-scripted-triage",
+  "note": "Scripted stand-in for a model; mimics a model copying the URL from the alert into a hostname argument and retrying. Does not read tool results.",
+  "turns": [
+    {"latency_s": 0.6, "text": "Checking the certificate from the alert.",
+     "tool_calls": [{"name": "check_certificate", "arguments": {"domain": "https://shop.example.net/"}}]},
+    {"latency_s": 0.6, "text": "That failed. Trying again.",
+     "tool_calls": [{"name": "check_certificate", "arguments": {"domain": "https://shop.example.net/"}}]},
+    {"latency_s": 0.6, "text": "Still invalid. Maybe without the trailing slash.",
+     "tool_calls": [{"name": "check_certificate", "arguments": {"domain": "https://shop.example.net"}}]},
+    {"latency_s": 0.6, "text": "Trying the bare hostname.",
+     "tool_calls": [{"name": "check_certificate", "arguments": {"domain": "shop.example.net"}}]},
+    {"latency_s": 0.8, "text": "Renewal is failing with HTTP-01 403. Checking the renewal logs on web-02.",
+     "tool_calls": [{"name": "tail_error_log", "arguments": {"host": "web-02", "lines": 100}}]},
+    {"latency_s": 0.7, "text": "Who returns 403 for the challenge? Checking edge-01 access log.",
+     "tool_calls": [{"name": "search_access_log", "arguments": {"host": "edge-01", "path_prefix": "/.well-known"}}]},
+    {"latency_s": 0.6, "text": "The edge blocks the challenge. Any WAF change?",
+     "tool_calls": [{"name": "list_recent_changes", "arguments": {}}]},
+    {"latency_s": 1.1, "text": "Root cause: WAF rule 1007 (CHG-377, 2026-11-28) on edge-01 denies dot-directories, which includes /.well-known/acme-challenge/. Every daily HTTP-01 renewal attempt since then got 403, so the certificate for shop.example.net (expires 2026-12-19) was never renewed.\n\nFix: add an allow exception for /.well-known/acme-challenge/ before rule 1007, then trigger a renewal and verify the new expiry.\nFollow-up: alert on renewal failure, not only on days-to-expiry."}
+  ]
+}

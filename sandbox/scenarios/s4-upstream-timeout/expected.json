@@ -1,0 +1,4 @@
+{
+  "incident_id": "INC-1045",
+  "root_cause": "CHG-411 cut proxy_read_timeout to 5s; /v2/reports/export normally takes 6-7s, so it now 504s."
+}

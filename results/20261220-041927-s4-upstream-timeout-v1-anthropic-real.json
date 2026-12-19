@@ -1,0 +1,152 @@
+{
+  "scenario": "s4-upstream-timeout",
+  "profile": "v1",
+  "provider": "anthropic",
+  "model": "claude-opus-5-5",
+  "incident_id": "INC-1045",
+  "conversation_id": "INC-1045-v1-3c14ae76",
+  "final_text": "**Incident note: INC-1045, 504 ratio for api.example.com on edge-02 at 12%**\n\n**Root cause (likely; one timing question is still open)**\nedge-02 is cutting off requests to the backend after exactly 5 seconds. CHG-411 lowered `proxy_read_timeout` for api.example.com from 60s to 5s. The report export endpoint (`GET /v2/reports/export?range=30d`) normally takes longer than 5s, so edge-02 gives up and returns a 504.\n\n**Evidence**\n- **edge-02 access log:** every 504 is on `/v2/reports/export?range=30d`. Each one ends at almost exactly 5 seconds (`rt=5.001`, `urt=5.000`), all to the same backend, 198.51.100.40:8443. No other paths have 5xx errors.\n- **edge-02 error log:** every entry is \"upstream timed out (110) while reading response header\" for that same request. edge-02 is reaching the backend fine; it just stops waiting for the reply.\n- **web-01 error log:** only warnings that a large response is being written to a temp file, every 3 minutes. That fits a big export that's slow but working. There are no backend errors.\n- **Possible contributing factor:** web-01 CPU is at 88–92% (load 7.6). The busiest process is the nightly image-resize job (CHG-410). It started at 02:00 and was still running at 10:00, so it seems to have run about 8 hours over its usual window. That probably makes exports slower than usual.\n\n**Timing doesn't match**\nThe first 5-second timeout appears at 09:00:05, but CHG-411 is logged at 09:28. Because every failure stops at exactly 5s, the new setting must have been live by 09:00. Most likely the change went in earlier than recorded, or the record has the wrong time. Please check with ops-oncall and OPS-311 when it was actually applied.\n\n**What I couldn't check**\n- db-01's metrics endpoint returned HTTP 503, and its disk data wasn't available, so I can't rule database slowness in or out.\n- web-01's access log was missing, so I couldn't see how long exports take on the backend.\n\n**Recommended fix**\n1. **Now:** revert CHG-411 by setting `proxy_read_timeout` back to 60s for api.example.com on edge-02, then reload nginx. The 504s should stop right away.\n2. **If you want to keep the shorter timeout:** only apply it to fast endpoints, and give `/v2/reports/export` its own longer timeout. Before shortening timeouts again, check how slow each endpoint actually gets under load (p99 latency).\n3. **Follow-up:** find out why the image-resize job is still running hours past its window and using web-01's CPU. Limit or reschedule it so it can't compete with API traffic.\n4. **Follow-up:** fix the db-01 metrics endpoint so we have database data next time, and correct the CHG-411 timestamp.",
+  "outcome": "completed",
+  "wall_ms": 19850.34448094666,
+  "model_calls": 3,
+  "model_ms": 17289.978773798794,
+  "tool_ms": 2558.665326330811,
+  "input_tokens": 41524,
+  "output_tokens": 1905,
+  "cache_read_input_tokens": 0,
+  "tokens_estimated": false,
+  "tools": [
+    {
+      "step": 0,
+      "name": "list_recent_changes",
+      "arguments": {},
+      "ok": true,
+      "error_type": null,
+      "duration_ms": 0.7,
+      "result_chars": 418,
+      "raw_chars": 418,
+      "cache_hit": false,
+      "duplicate": false
+    },
+    {
+      "step": 0,
+      "name": "search_access_log",
+      "arguments": {
+        "host": "edge-02",
+        "status_min": 500
+      },
+      "ok": true,
+      "error_type": null,
+      "duration_ms": 3.9,
+      "result_chars": 17645,
+      "raw_chars": 17645,
+      "cache_hit": false,
+      "duplicate": false
+    },
+    {
+      "step": 0,
+      "name": "tail_error_log",
+      "arguments": {
+        "host": "edge-02",
+        "lines": 50
+      },
+      "ok": true,
+      "error_type": null,
+      "duration_ms": 0.7,
+      "result_chars": 15327,
+      "raw_chars": 15327,
+      "cache_hit": false,
+      "duplicate": false
+    },
+    {
+      "step": 0,
+      "name": "get_metrics",
+      "arguments": {
+        "host": "web-01"
+      },
+      "ok": true,
+      "error_type": null,
+      "duration_ms": 50.8,
+      "result_chars": 242,
+      "raw_chars": 242,
+      "cache_hit": false,
+      "duplicate": false
+    },
+    {
+      "step": 0,
+      "name": "get_metrics",
+      "arguments": {
+        "host": "db-01"
+      },
+      "ok": false,
+      "error_type": "ToolUnavailable",
+      "duration_ms": 2500.9,
+      "result_chars": 52,
+      "raw_chars": 0,
+      "cache_hit": false,
+      "duplicate": false
+    },
+    {
+      "step": 1,
+      "name": "tail_error_log",
+      "arguments": {
+        "host": "web-01",
+        "lines": 30
+      },
+      "ok": true,
+      "error_type": null,
+      "duration_ms": 0.5,
+      "result_chars": 1959,
+      "raw_chars": 1959,
+      "cache_hit": false,
+      "duplicate": false
+    },
+    {
+      "step": 1,
+      "name": "search_access_log",
+      "arguments": {
+        "host": "web-01",
+        "path_prefix": "/v2/reports/export"
+      },
+      "ok": false,
+      "error_type": "ToolUnavailable",
+      "duration_ms": 0.4,
+      "result_chars": 36,
+      "raw_chars": 0,
+      "cache_hit": false,
+      "duplicate": false
+    },
+    {
+      "step": 1,
+      "name": "get_disk_usage",
+      "arguments": {
+        "host": "db-01"
+      },
+      "ok": false,
+      "error_type": "ToolUnavailable",
+      "duration_ms": 0.3,
+      "result_chars": 34,
+      "raw_chars": 0,
+      "cache_hit": false,
+      "duplicate": false
+    },
+    {
+      "step": 1,
+      "name": "list_recent_changes",
+      "arguments": {
+        "host": "edge-02",
+        "since_hours": 240
+      },
+      "ok": true,
+      "error_type": null,
+      "duration_ms": 0.3,
+      "result_chars": 249,
+      "raw_chars": 249,
+      "cache_hit": false,
+      "duplicate": false
+    }
+  ],
+  "tool_calls": 9,
+  "tool_errors": 3,
+  "duplicate_calls": 0
+}

@@ -1,0 +1,7 @@
+# Versions verified on 2026-12-20 (Python 3.12).
+# sentry-sdk 3.x streams gen_ai spans; the manual span API used here
+# (start_span(name=..., attributes=...)) is the 3.x API.
+sentry-sdk>=3.1.0,<4
+# Only needed for LLM_PROVIDER=anthropic / openai. The fake provider needs neither.
+anthropic>=2.23.0
+openai>=3.74.1

@@ -1,0 +1,66 @@
+{
+  "scenario": "s3-cert-expiry",
+  "profile": "v1",
+  "provider": "anthropic",
+  "model": "claude-opus-5-5",
+  "incident_id": "INC-1044",
+  "conversation_id": "INC-1044-v1-77d27006",
+  "final_text": "**Incident note: INC-1044, TLS certificate for shop.example.net expires in 5 days**\n\n**Status:** Root cause found. The cert has not been renewed yet. It expires **2026-12-19 23:59:59Z**.\n\n**Root cause**\nA security rule on edge-01 is blocking certificate renewal. Change **CHG-377** (2026-11-28, sec-team) added WAF rule 1007 to deny requests to any path containing a dot-directory (`/\\.[^/]+/`), to cut down scanner noise. That pattern also matches `/.well-known/acme-challenge/`. This is the path the certificate authority fetches to confirm we control the domain before it issues a new cert (the HTTP-01 check).\n\nEvidence:\n- The cert check shows the last renewal attempt (2026-12-14 03:00:09Z) failed with `HTTP-01 validation returned 403`.\n- The edge-01 error log shows the same block every night at 03:00 from at least 12/06 through 12/14: `access forbidden by rule 1007 (deny dot-directories) ... GET /.well-known/acme-challenge/...`.\n- The failures began after CHG-377. The last good renewal was before the rule was added.\n\n**Not related:** CHG-409 (shop release 7.4.2 on web-02, 12/13). It came after the failures began, and the 403s come from edge-01 before requests reach web-02.\n\n**Recommended fix**\n1. **Now:** Add an exception to rule 1007 on edge-01 for `^/.well-known/acme-challenge/`. In nginx, a more specific `location ^~ /.well-known/acme-challenge/` block placed before the deny rule would do it. Keep the dot-directory deny for everything else (`.git`, `.env`, etc.).\n2. Reload nginx on edge-01 and check that `curl http://shop.example.net/.well-known/acme-challenge/test` no longer returns a 403 from rule 1007. A 404 is fine.\n3. Run the ACME renewal by hand instead of waiting for the 03:00 job. Confirm with `check_certificate` that `not_after` has moved out by about 90 days and `last_renewal.result` is `success`.\n4. **Follow-up:**\n   - Ask sec-team to make the ACME exception permanent in the WAF rule set.\n   - Add a pre-deploy test that the challenge path is reachable through the edge after any WAF change.\n   - Alert on the first renewal failure, not only at 5 days before expiry. Renewal had been failing for at least 9 days before this alert fired.\n\n**Risk if nothing is done:** After 2026-12-19, visitors to shop.example.net will get certificate errors, which in practice takes the shop down.",
+  "outcome": "completed",
+  "wall_ms": 10943.74623009935,
+  "model_calls": 2,
+  "model_ms": 10940.937098115683,
+  "tool_ms": 1.300855539739132,
+  "input_tokens": 4068,
+  "output_tokens": 1141,
+  "cache_read_input_tokens": 0,
+  "tokens_estimated": false,
+  "tools": [
+    {
+      "step": 0,
+      "name": "check_certificate",
+      "arguments": {
+        "domain": "shop.example.net"
+      },
+      "ok": true,
+      "error_type": null,
+      "duration_ms": 0.5,
+      "result_chars": 287,
+      "raw_chars": 287,
+      "cache_hit": false,
+      "duplicate": false
+    },
+    {
+      "step": 0,
+      "name": "list_recent_changes",
+      "arguments": {
+        "since_hours": 720
+      },
+      "ok": true,
+      "error_type": null,
+      "duration_ms": 0.4,
+      "result_chars": 391,
+      "raw_chars": 391,
+      "cache_hit": false,
+      "duplicate": false
+    },
+    {
+      "step": 0,
+      "name": "tail_error_log",
+      "arguments": {
+        "host": "edge-01",
+        "contains": "acme"
+      },
+      "ok": true,
+      "error_type": null,
+      "duration_ms": 0.4,
+      "result_chars": 2015,
+      "raw_chars": 2015,
+      "cache_hit": false,
+      "duplicate": false
+    }
+  ],
+  "tool_calls": 3,
+  "tool_errors": 0,
+  "duplicate_calls": 0
+}

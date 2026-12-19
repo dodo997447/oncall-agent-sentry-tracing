@@ -1,0 +1,81 @@
+{
+  "scenario": "s1-5xx-spike",
+  "profile": "v2",
+  "provider": "anthropic",
+  "model": "claude-opus-5-5",
+  "incident_id": "INC-1042",
+  "conversation_id": "INC-1042-v2-c0bcab79",
+  "final_text": "ROOT CAUSE: Config change CHG-412 at 14:01:35Z changed web-01's nginx upstream api_backend from port 8080 to 192.0.2.21:8081. Nothing is listening on port 8081, so /api requests fail with 502.\n\nEVIDENCE:\n- list_recent_changes: CHG-412 (deploy-bot, \"config template refactor\") changed api_backend from 192.0.2.21:8080 to :8081 at 14:01:35Z. The first 502 came 9 seconds later, at 14:01:44.\n- search_access_log (web-01, status ≥500): all 119 errors are 502s, all sent to upstream 192.0.2.21:8081. They come back in about 2ms with no upstream response time, and they're only on /api/cart, /api/session and /api/cart/items.\n- tail_error_log (web-01): every line is the same error, \"connect() failed (111: Connection refused) while connecting to upstream http://192.0.2.21:8081\".\n\nFIX NOW: Roll back CHG-412 so api_backend points to 192.0.2.21:8080 again. Run `nginx -t` to check the config, then reload nginx on web-01.\n\nFOLLOW-UP: Before nginx reloads, the config template pipeline should check that each upstream port is actually accepting connections, and roll back automatically if 5xx errors jump after a deploy. Note: I didn't check web-02. Its only recent change (app canary release 3.18.0) went out two days before the errors started, and every failing request went to the new port.",
+  "outcome": "completed",
+  "wall_ms": 7914.136332925409,
+  "model_calls": 3,
+  "model_ms": 7906.581276562065,
+  "tool_ms": 5.955237429589033,
+  "input_tokens": 9360,
+  "output_tokens": 778,
+  "cache_read_input_tokens": 5427,
+  "tokens_estimated": false,
+  "tools": [
+    {
+      "step": 0,
+      "name": "list_recent_changes",
+      "arguments": {
+        "host": "web-01"
+      },
+      "ok": true,
+      "error_type": null,
+      "duration_ms": 0.6,
+      "result_chars": 262,
+      "raw_chars": 262,
+      "cache_hit": false,
+      "duplicate": false
+    },
+    {
+      "step": 0,
+      "name": "list_recent_changes",
+      "arguments": {
+        "host": "web-02"
+      },
+      "ok": true,
+      "error_type": null,
+      "duration_ms": 0.4,
+      "result_chars": 200,
+      "raw_chars": 200,
+      "cache_hit": false,
+      "duplicate": false
+    },
+    {
+      "step": 0,
+      "name": "search_access_log",
+      "arguments": {
+        "host": "web-01",
+        "status_min": 500
+      },
+      "ok": true,
+      "error_type": null,
+      "duration_ms": 2.5,
+      "result_chars": 2201,
+      "raw_chars": 23551,
+      "cache_hit": false,
+      "duplicate": false
+    },
+    {
+      "step": 1,
+      "name": "tail_error_log",
+      "arguments": {
+        "host": "web-01",
+        "lines": 20
+      },
+      "ok": true,
+      "error_type": null,
+      "duration_ms": 2.5,
+      "result_chars": 339,
+      "raw_chars": 5492,
+      "cache_hit": false,
+      "duplicate": false
+    }
+  ],
+  "tool_calls": 4,
+  "tool_errors": 0,
+  "duplicate_calls": 0
+}

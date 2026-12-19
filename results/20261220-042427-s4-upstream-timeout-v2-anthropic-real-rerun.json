@@ -1,0 +1,52 @@
+{
+  "scenario": "s4-upstream-timeout",
+  "profile": "v2",
+  "provider": "anthropic",
+  "model": "claude-opus-5-5",
+  "incident_id": "INC-1045",
+  "conversation_id": "INC-1045-v2-128db0c6",
+  "final_text": "ROOT CAUSE: Change CHG-411 at 08:58 cut edge-02's proxy_read_timeout for api.example.com from 60s to 5s. The /v2/reports/export endpoint normally takes longer than 5s, so edge-02 now gives up on those requests and returns 504.\n\nEVIDENCE:\n- list_recent_changes: CHG-411 (edge-02, 2026-12-14 08:58Z) changed proxy_read_timeout from 60s to 5s for api.example.com. The only other change is web-01's routine nightly batch at 02:00, which ran hours before the errors started.\n- search_access_log (edge-02, status ≥500): the 504s start at 09:00, two minutes after the change. All 80 are GET /v2/reports/export?range=30d to upstream 198.51.100.40:8443.\n- Same search: every 504 has urt=5.000 and rt=5.001, exactly the new timeout. That points to the edge timing out, not the backend failing.\n\nI didn't check web-01 or db-01. These two signals were enough, and nothing so far suggests a backend fault.\n\nFIX NOW: Roll back CHG-411 by putting proxy_read_timeout back to 60s on edge-02 for api.example.com, then reload nginx. A narrower option is to keep 5s generally but set 60s on a `location` block for /v2/reports/export.\n\nFOLLOW-UP: Before tightening a timeout again, check per-endpoint p99 upstream latency and set long-running endpoints like report export separately. Better still, make exports async so they don't hold a request open.",
+  "outcome": "completed",
+  "wall_ms": 8686.297604814172,
+  "model_calls": 2,
+  "model_ms": 8681.442529894412,
+  "tool_ms": 3.372619394212961,
+  "input_tokens": 5385,
+  "output_tokens": 776,
+  "cache_read_input_tokens": 3500,
+  "tokens_estimated": false,
+  "tools": [
+    {
+      "step": 0,
+      "name": "list_recent_changes",
+      "arguments": {
+        "since_hours": 72
+      },
+      "ok": true,
+      "error_type": null,
+      "duration_ms": 0.5,
+      "result_chars": 418,
+      "raw_chars": 418,
+      "cache_hit": false,
+      "duplicate": false
+    },
+    {
+      "step": 0,
+      "name": "search_access_log",
+      "arguments": {
+        "host": "edge-02",
+        "status_min": 500
+      },
+      "ok": true,
+      "error_type": null,
+      "duration_ms": 2.9,
+      "result_chars": 2352,
+      "raw_chars": 17646,
+      "cache_hit": false,
+      "duplicate": false
+    }
+  ],
+  "tool_calls": 2,
+  "tool_errors": 0,
+  "duplicate_calls": 0
+}

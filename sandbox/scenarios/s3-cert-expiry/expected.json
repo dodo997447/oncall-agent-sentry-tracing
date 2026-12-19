@@ -1,0 +1,4 @@
+{
+  "incident_id": "INC-1044",
+  "root_cause": "WAF rule 1007 (CHG-377) blocks /.well-known/acme-challenge/, so HTTP-01 renewal fails daily."
+}

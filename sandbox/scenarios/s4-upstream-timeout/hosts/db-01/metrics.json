@@ -1,0 +1,7 @@
+{
+  "host": "db-01",
+  "captured_at": null,
+  "simulated_latency_s": 2.5,
+  "unavailable": true,
+  "unavailable_reason": "metrics exporter on db-01 did not respond (HTTP 503)"
+}

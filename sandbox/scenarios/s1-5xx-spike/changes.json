@@ -1,0 +1,16 @@
+[
+  {
+    "id": "CHG-405",
+    "at": "2026-12-12T09:12:00Z",
+    "host": "web-02",
+    "author": "deploy-bot",
+    "summary": "app release 3.18.0 (web-02 canary)"
+  },
+  {
+    "id": "CHG-412",
+    "at": "2026-12-14T14:01:35Z",
+    "host": "web-01",
+    "author": "deploy-bot",
+    "summary": "nginx upstream api_backend: server 192.0.2.21:8080 -> 192.0.2.21:8081 (config template refactor)"
+  }
+]

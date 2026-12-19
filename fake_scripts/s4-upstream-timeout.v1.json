@@ -1,0 +1,23 @@
+{
+  "model": "fake-scripted-triage",
+  "note": "Scripted stand-in for a model; mimics a naive build chasing a CPU red herring and retrying a slow tool. Does not read tool results.",
+  "turns": [
+    {"latency_s": 0.6, "text": "504s usually mean an overloaded backend. Checking web-01.",
+     "tool_calls": [{"name": "get_metrics", "arguments": {"host": "web-01"}}]},
+    {"latency_s": 0.8, "text": "web-01 CPU is at 91%. Let me check its error log.",
+     "tool_calls": [{"name": "tail_error_log", "arguments": {"host": "web-01", "lines": 200}}]},
+    {"latency_s": 0.7, "text": "Nothing conclusive. Could the database be slow?",
+     "tool_calls": [{"name": "get_metrics", "arguments": {"host": "db-01"}}]},
+    {"latency_s": 0.6, "text": "Metrics failed. Retrying.",
+     "tool_calls": [{"name": "get_metrics", "arguments": {"host": "db-01"}}]},
+    {"latency_s": 0.6, "text": "Still unavailable. Re-checking web-01.",
+     "tool_calls": [{"name": "get_metrics", "arguments": {"host": "web-01"}}]},
+    {"latency_s": 0.8, "text": "Let me look at the edge itself.",
+     "tool_calls": [{"name": "tail_error_log", "arguments": {"host": "edge-02", "lines": 200}}]},
+    {"latency_s": 0.9, "text": "Timeouts on /v2/reports/export. Checking which requests fail.",
+     "tool_calls": [{"name": "search_access_log", "arguments": {"host": "edge-02", "status_min": 500}}]},
+    {"latency_s": 0.6, "text": "All 504s are the export endpoint at exactly 5s. Did a timeout change?",
+     "tool_calls": [{"name": "list_recent_changes", "arguments": {"host": "edge-02"}}]},
+    {"latency_s": 1.2, "text": "Root cause: CHG-411 (08:58 UTC) lowered proxy_read_timeout for api.example.com on edge-02 from 60s to 5s. /v2/reports/export normally takes 6-7s at p95, so those requests now hit the timeout and return 504 (about 12% of traffic). The high CPU on web-01 is the scheduled image-resize batch and is not in this request path.\n\nFix: restore a longer proxy_read_timeout for /v2/reports/export (or revert CHG-411).\nFollow-up: check per-endpoint latency before tightening timeouts."}
+  ]
+}

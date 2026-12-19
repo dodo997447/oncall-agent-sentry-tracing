@@ -1,0 +1,21 @@
+{
+  "host": "edge-01",
+  "filesystems": [
+    {
+      "mount": "/",
+      "size_gb": 20,
+      "used_percent": 41
+    },
+    {
+      "mount": "/var",
+      "size_gb": 50,
+      "used_percent": 33
+    }
+  ],
+  "top_dirs": [
+    {
+      "path": "/var/log/nginx",
+      "size_gb": 4.4
+    }
+  ]
+}

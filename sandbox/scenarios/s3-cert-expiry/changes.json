@@ -1,0 +1,16 @@
+[
+  {
+    "id": "CHG-377",
+    "at": "2026-11-28T18:40:00Z",
+    "host": "edge-01",
+    "author": "sec-team",
+    "summary": "WAF rule 1007: deny requests to dot-directories (/\\.[^/]+/) after scanner noise"
+  },
+  {
+    "id": "CHG-409",
+    "at": "2026-12-13T11:00:00Z",
+    "host": "web-02",
+    "author": "deploy-bot",
+    "summary": "shop release 7.4.2"
+  }
+]

@@ -1,0 +1,111 @@
+{
+  "scenario": "s4-upstream-timeout",
+  "profile": "v2",
+  "provider": "anthropic",
+  "model": "claude-opus-5-5",
+  "incident_id": "INC-1045",
+  "conversation_id": "INC-1045-v2-366c9456",
+  "final_text": "ROOT CAUSE: CHG-411 cut edge-02's proxy_read_timeout for api.example.com from 60s to 5s, so slow /v2/reports/export requests now time out at 5s and return 504.\n\nEVIDENCE:\n- list_recent_changes: CHG-411 on edge-02 lowered proxy_read_timeout from 60s to 5s for api.example.com.\n- search_access_log (edge-02): all 80 5xx are 504s, all on /v2/reports/export?range=30d, all to upstream 198.51.100.40:8443. Every one has urt=5.000, which is exactly the new limit.\n- tail_error_log (edge-02): 30× \"upstream timed out (110) while reading response header\" on the same request and upstream.\n- Doesn't fit: the 504s start at 09:00, but CHG-411 is logged at 09:28. The 5s cutoff was probably applied before it was logged. Please confirm the real apply time.\n\nFIX NOW: Roll back CHG-411 (proxy_read_timeout back to 60s for api.example.com), or at least set it back to 60s for /v2/reports/export, then reload nginx on edge-02.\n\nFOLLOW-UP: Set timeouts per route and check them against p99 latency before changing them. Also make sure the change log records the real apply time. web-01 is at 91% CPU from the nightly image-resize batch, but I couldn't confirm it's the export upstream (it has no access log here). Check its export latency separately.",
+  "outcome": "completed",
+  "wall_ms": 14508.22875276208,
+  "model_calls": 5,
+  "model_ms": 14447.66339380294,
+  "tool_ms": 59.04459021985531,
+  "input_tokens": 23265,
+  "output_tokens": 1348,
+  "cache_read_input_tokens": 17057,
+  "tokens_estimated": false,
+  "tools": [
+    {
+      "step": 0,
+      "name": "list_recent_changes",
+      "arguments": {
+        "since_hours": 72
+      },
+      "ok": true,
+      "error_type": null,
+      "duration_ms": 0.5,
+      "result_chars": 418,
+      "raw_chars": 418,
+      "cache_hit": false,
+      "duplicate": false
+    },
+    {
+      "step": 0,
+      "name": "search_access_log",
+      "arguments": {
+        "host": "edge-02",
+        "status_min": 500
+      },
+      "ok": true,
+      "error_type": null,
+      "duration_ms": 3.1,
+      "result_chars": 2352,
+      "raw_chars": 17646,
+      "cache_hit": false,
+      "duplicate": false
+    },
+    {
+      "step": 1,
+      "name": "tail_error_log",
+      "arguments": {
+        "host": "edge-02",
+        "lines": 30
+      },
+      "ok": true,
+      "error_type": null,
+      "duration_ms": 1.5,
+      "result_chars": 375,
+      "raw_chars": 9196,
+      "cache_hit": false,
+      "duplicate": false
+    },
+    {
+      "step": 1,
+      "name": "search_access_log",
+      "arguments": {
+        "host": "edge-02",
+        "path_prefix": "/v2/reports/export"
+      },
+      "ok": true,
+      "error_type": null,
+      "duration_ms": 2.6,
+      "result_chars": 2352,
+      "raw_chars": 17646,
+      "cache_hit": false,
+      "duplicate": false
+    },
+    {
+      "step": 2,
+      "name": "get_metrics",
+      "arguments": {
+        "host": "web-01"
+      },
+      "ok": true,
+      "error_type": null,
+      "duration_ms": 50.9,
+      "result_chars": 242,
+      "raw_chars": 242,
+      "cache_hit": false,
+      "duplicate": false
+    },
+    {
+      "step": 3,
+      "name": "search_access_log",
+      "arguments": {
+        "host": "web-01",
+        "path_prefix": "/v2/reports/export"
+      },
+      "ok": false,
+      "error_type": "ToolUnavailable",
+      "duration_ms": 0.4,
+      "result_chars": 41,
+      "raw_chars": 0,
+      "cache_hit": false,
+      "duplicate": false
+    }
+  ],
+  "tool_calls": 6,
+  "tool_errors": 1,
+  "duplicate_calls": 0
+}

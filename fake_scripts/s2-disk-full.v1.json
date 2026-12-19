@@ -1,0 +1,17 @@
+{
+  "model": "fake-scripted-triage",
+  "note": "Scripted stand-in for a model; mimics a naive first build that reads whole logs. Does not read tool results.",
+  "turns": [
+    {"latency_s": 0.6, "text": "Disk is filling up. Let me see what traffic edge-02 is serving.",
+     "tool_calls": [{"name": "search_access_log", "arguments": {"host": "edge-02"}}]},
+    {"latency_s": 1.4, "text": "Traffic looks normal. Maybe errors are being logged?",
+     "tool_calls": [{"name": "search_access_log", "arguments": {"host": "edge-02", "status_min": 400}}]},
+    {"latency_s": 0.8, "text": "No error responses. Let me check the error log.",
+     "tool_calls": [{"name": "tail_error_log", "arguments": {"host": "edge-02", "lines": 1000}}]},
+    {"latency_s": 1.0, "text": "The error log is full of debug lines. Checking disk usage.",
+     "tool_calls": [{"name": "get_disk_usage", "arguments": {"host": "edge-02"}}]},
+    {"latency_s": 0.7, "text": "error.log is 38 GB. Was debug logging turned on recently?",
+     "tool_calls": [{"name": "list_recent_changes", "arguments": {}}]},
+    {"latency_s": 1.2, "text": "Root cause: change CHG-398 (2026-12-12) set the nginx error_log on edge-02 to debug level and turned off logrotate compression for ticket OPS-288, and was never reverted. /var/log/nginx is now 71 GB (error.log 38 GB, error.log.1 22.5 GB) and /var grows ~1.6 GB/h, so it will be full in roughly 5 hours.\n\nFix: set error_log back to 'warn', restore logrotate compression, reload nginx, then compress or remove error.log.1 to recover space.\nFollow-up: temporary debug changes should carry an expiry and an owner."}
+  ]
+}

@@ -1,0 +1,16 @@
+[
+  {
+    "id": "CHG-398",
+    "at": "2026-12-12T16:20:00Z",
+    "host": "edge-02",
+    "author": "ops-oncall",
+    "summary": "TEMP for ticket OPS-288: error_log level debug + logrotate compress off (revert after investigation)"
+  },
+  {
+    "id": "CHG-401",
+    "at": "2026-12-13T10:00:00Z",
+    "host": "edge-01",
+    "author": "deploy-bot",
+    "summary": "cache purge schedule moved to 02:00"
+  }
+]

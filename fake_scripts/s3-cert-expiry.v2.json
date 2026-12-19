@@ -1,0 +1,12 @@
+{
+  "model": "fake-scripted-triage",
+  "note": "Scripted stand-in. The model still passes the URL from the alert; the v2 tool harness normalises it. Does not read tool results.",
+  "turns": [
+    {"latency_s": 0.6, "text": "Changes on the edge plus the certificate itself.",
+     "tool_calls": [{"name": "list_recent_changes", "arguments": {"host": "edge-01"}},
+                    {"name": "check_certificate", "arguments": {"domain": "https://shop.example.net/"}}]},
+    {"latency_s": 0.7, "text": "Renewal fails with 403 and CHG-377 added a dot-directory deny rule. Confirming on the edge.",
+     "tool_calls": [{"name": "tail_error_log", "arguments": {"host": "edge-01", "lines": 50, "contains": "acme-challenge"}}]},
+    {"latency_s": 0.9, "text": "ROOT CAUSE: WAF rule 1007 (CHG-377, 2026-11-28) on edge-01 blocks /.well-known/acme-challenge/, so every HTTP-01 renewal for shop.example.net fails.\nEVIDENCE:\n- check_certificate: expires 2026-12-19; last renewal 'failed: HTTP-01 validation returned 403'.\n- list_recent_changes: CHG-377 'deny requests to dot-directories'.\n- tail_error_log (edge-01): daily 'access forbidden by rule 1007' on /.well-known/acme-challenge/ from the CA validator.\nFIX NOW: allow /.well-known/acme-challenge/ ahead of rule 1007, re-run renewal, verify new expiry.\nFOLLOW-UP: alert on renewal failure, not just days-to-expiry."}
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "host": "web-01",
+  "captured_at": "2026-12-14T14:15:00Z",
+  "simulated_latency_s": 0.05,
+  "gauges": {
+    "cpu_percent": 23.5,
+    "load1": 0.8,
+    "mem_used_percent": 61.0,
+    "app_listen_ports": [
+      8080
+    ],
+    "nginx_active_connections": 140
+  },
+  "series_5m": {
+    "http_5xx_ratio": [
+      0.002,
+      0.001,
+      0.003,
+      0.21,
+      0.19
+    ],
+    "upstream_connect_errors": [
+      0,
+      0,
+      1,
+      388,
+      402
+    ],
+    "requests_per_s": [
+      41,
+      43,
+      42,
+      40,
+      44
+    ]
+  }
+}

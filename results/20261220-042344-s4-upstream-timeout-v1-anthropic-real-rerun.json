@@ -1,0 +1,110 @@
+{
+  "scenario": "s4-upstream-timeout",
+  "profile": "v1",
+  "provider": "anthropic",
+  "model": "claude-opus-5-5",
+  "incident_id": "INC-1045",
+  "conversation_id": "INC-1045-v1-f8bbd393",
+  "final_text": "**Incident note: INC-1045, 504s on api.example.com (edge-02)**\n\n**Root cause:** Change CHG-411 at 08:58Z cut `proxy_read_timeout` for api.example.com on edge-02 from 60s to 5s (ticket OPS-311, \"latency tuning\"). The `/v2/reports/export?range=30d` endpoint takes longer than 5 seconds to respond, so edge-02 now gives up and returns 504.\n\n**Evidence:**\n- The first 504 is at 09:00:05, two minutes after the change. They continue steadily through at least 09:33.\n- Every 504 is `GET /v2/reports/export?range=30d` to upstream 198.51.100.40:8443. No other path is failing.\n- Every one shows `urt=5.000` / `rt=5.001`, which is exactly the new timeout. Requests are being cut off at the limit, not failing randomly.\n- The edge-02 error log shows only `upstream timed out (110) while reading response header from upstream` for the same requests. There are no connection-refused or reset errors, so the backend is up and accepting requests.\n\n**Contributing factor (secondary):** web-01's CPU is at about 91% (load 7.6), and the top process is the nightly `image-resize` batch (CHG-410). That job started at 02:00Z and was still running at 10:00Z, which looks unusually long and may be slowing the export. But it's a regular nightly job and the 504s started with CHG-411, not with the batch, so it isn't the trigger.\n\n**Not confirmed:**\n- I couldn't check db-01: its metrics exporter returned HTTP 503. The export query may be slow there too, and the exporter failure needs its own look.\n- I haven't confirmed that 198.51.100.40 is web-01.\n- The access log only goes back to 09:00, so I couldn't see how long exports took before the change. The 5s cutoff means they now need more than 5s, but I can't measure the real time.\n\n**Recommended fix:**\n1. **Now:** Roll back CHG-411 by setting `proxy_read_timeout` back to 60s for api.example.com on edge-02, then reload nginx. Watch the 504 ratio drop back below 2%.\n2. **If the 5s timeout is still wanted (OPS-311):** Apply it per location and give `/v2/reports/export` (and any other long-running endpoints) its own longer timeout. Better still, make exports async: return 202 and let the client poll or download later.\n3. **Follow-ups:**\n   - Find out why the image-resize batch is still running about 8 hours after starting and pinning web-01's CPU. Consider limiting its CPU or moving it to another host.\n   - Fix the db-01 metrics exporter and check database latency for the export query.\n   - Process: timeout changes should be checked against p99 latency per endpoint before rollout, and rolled out gradually.",
+  "outcome": "completed",
+  "wall_ms": 18660.133989993483,
+  "model_calls": 3,
+  "model_ms": 16100.231320597231,
+  "tool_ms": 2558.310667052865,
+  "input_tokens": 51057,
+  "output_tokens": 1557,
+  "cache_read_input_tokens": 0,
+  "tokens_estimated": false,
+  "tools": [
+    {
+      "step": 0,
+      "name": "list_recent_changes",
+      "arguments": {
+        "since_hours": 72
+      },
+      "ok": true,
+      "error_type": null,
+      "duration_ms": 0.5,
+      "result_chars": 418,
+      "raw_chars": 418,
+      "cache_hit": false,
+      "duplicate": false
+    },
+    {
+      "step": 0,
+      "name": "search_access_log",
+      "arguments": {
+        "host": "edge-02",
+        "status_min": 500
+      },
+      "ok": true,
+      "error_type": null,
+      "duration_ms": 3.2,
+      "result_chars": 17645,
+      "raw_chars": 17645,
+      "cache_hit": false,
+      "duplicate": false
+    },
+    {
+      "step": 0,
+      "name": "tail_error_log",
+      "arguments": {
+        "host": "edge-02",
+        "lines": 50
+      },
+      "ok": true,
+      "error_type": null,
+      "duration_ms": 0.5,
+      "result_chars": 15327,
+      "raw_chars": 15327,
+      "cache_hit": false,
+      "duplicate": false
+    },
+    {
+      "step": 0,
+      "name": "get_metrics",
+      "arguments": {
+        "host": "web-01"
+      },
+      "ok": true,
+      "error_type": null,
+      "duration_ms": 50.8,
+      "result_chars": 242,
+      "raw_chars": 242,
+      "cache_hit": false,
+      "duplicate": false
+    },
+    {
+      "step": 0,
+      "name": "get_metrics",
+      "arguments": {
+        "host": "db-01"
+      },
+      "ok": false,
+      "error_type": "ToolUnavailable",
+      "duration_ms": 2501.0,
+      "result_chars": 52,
+      "raw_chars": 0,
+      "cache_hit": false,
+      "duplicate": false
+    },
+    {
+      "step": 1,
+      "name": "search_access_log",
+      "arguments": {
+        "host": "edge-02",
+        "path_prefix": "/v2/reports/export"
+      },
+      "ok": true,
+      "error_type": null,
+      "duration_ms": 2.3,
+      "result_chars": 17645,
+      "raw_chars": 17645,
+      "cache_hit": false,
+      "duplicate": false
+    }
+  ],
+  "tool_calls": 6,
+  "tool_errors": 1,
+  "duplicate_calls": 0
+}

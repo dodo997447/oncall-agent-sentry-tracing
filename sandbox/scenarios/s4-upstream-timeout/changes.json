@@ -1,0 +1,16 @@
+[
+  {
+    "id": "CHG-410",
+    "at": "2026-12-14T02:00:00Z",
+    "host": "web-01",
+    "author": "cron",
+    "summary": "nightly image-resize batch (scheduled, recurring)"
+  },
+  {
+    "id": "CHG-411",
+    "at": "2026-12-14T08:58:00Z",
+    "host": "edge-02",
+    "author": "ops-oncall",
+    "summary": "proxy_read_timeout 60s -> 5s for api.example.com (latency tuning, ticket OPS-311)"
+  }
+]

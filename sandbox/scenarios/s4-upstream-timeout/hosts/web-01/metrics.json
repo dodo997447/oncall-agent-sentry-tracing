@@ -1,0 +1,19 @@
+{
+  "host": "web-01",
+  "captured_at": "2026-12-14T10:00:00Z",
+  "simulated_latency_s": 0.05,
+  "gauges": {
+    "cpu_percent": 91.0,
+    "load1": 7.6,
+    "top_process": "image-resize (nightly batch)"
+  },
+  "series_5m": {
+    "cpu_percent": [
+      88,
+      90,
+      92,
+      91,
+      91
+    ]
+  }
+}

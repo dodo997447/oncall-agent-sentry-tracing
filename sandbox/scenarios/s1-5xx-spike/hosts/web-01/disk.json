@@ -1,0 +1,25 @@
+{
+  "host": "web-01",
+  "filesystems": [
+    {
+      "mount": "/",
+      "size_gb": 40,
+      "used_percent": 47
+    },
+    {
+      "mount": "/var",
+      "size_gb": 60,
+      "used_percent": 38
+    }
+  ],
+  "top_dirs": [
+    {
+      "path": "/var/log/nginx",
+      "size_gb": 3.1
+    },
+    {
+      "path": "/var/lib/app",
+      "size_gb": 9.4
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "model": "fake-scripted-triage",
+  "note": "Scripted stand-in for a model; mimics the path a model takes with the v2 playbook prompt. Still tries db-01 once to show the fail-fast timeout. Does not read tool results.",
+  "turns": [
+    {"latency_s": 0.6, "text": "Playbook step 1: recent changes for all hosts in the alert.",
+     "tool_calls": [{"name": "list_recent_changes", "arguments": {}}]},
+    {"latency_s": 0.7, "text": "CHG-411 cut proxy_read_timeout on edge-02 to 5s. Confirming on edge-02.",
+     "tool_calls": [{"name": "tail_error_log", "arguments": {"host": "edge-02", "lines": 50}},
+                    {"name": "get_metrics", "arguments": {"host": "edge-02"}}]},
+    {"latency_s": 0.6, "text": "Ruling out the database once.",
+     "tool_calls": [{"name": "get_metrics", "arguments": {"host": "db-01"}}]},
+    {"latency_s": 0.9, "text": "ROOT CAUSE: CHG-411 (08:58 UTC) set proxy_read_timeout on edge-02 to 5s; /v2/reports/export takes 6-7s at p95, so it now returns 504.\nEVIDENCE:\n- list_recent_changes: CHG-411 60s -> 5s on edge-02.\n- tail_error_log (edge-02): 'upstream timed out (110)' only on /v2/reports/export.\n- get_metrics (edge-02): proxy_read_timeout_s=5, export p95 6.4-7.1s, 504 ratio 0 -> 12% after the change.\n- db-01 metrics unavailable (timed out), not needed: other endpoints on the same upstream are healthy.\nFIX NOW: longer proxy_read_timeout for /v2/reports/export only (or revert CHG-411).\nFOLLOW-UP: check per-endpoint p95 before tightening timeouts; web-01 CPU is an unrelated scheduled batch."}
+  ]
+}

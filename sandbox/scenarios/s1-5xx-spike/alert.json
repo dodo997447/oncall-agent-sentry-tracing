@@ -1,0 +1,11 @@
+{
+  "incident_id": "INC-1042",
+  "fired_at": "2026-12-14T14:12:00Z",
+  "severity": "high",
+  "title": "HTTP 5xx ratio on web-01 (www.example.com) is 19% (threshold 5%) for 10m",
+  "hosts": [
+    "web-01",
+    "web-02"
+  ],
+  "service": "www.example.com"
+}

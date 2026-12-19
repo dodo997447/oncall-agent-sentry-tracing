@@ -1,0 +1,12 @@
+{
+  "model": "fake-scripted-triage",
+  "note": "Scripted stand-in for a model; mimics the path a model takes with the v2 playbook prompt. Does not read tool results.",
+  "turns": [
+    {"latency_s": 0.6, "text": "Changes and disk breakdown first.",
+     "tool_calls": [{"name": "list_recent_changes", "arguments": {"host": "edge-02"}},
+                    {"name": "get_disk_usage", "arguments": {"host": "edge-02"}}]},
+    {"latency_s": 0.7, "text": "error.log is 38 GB and CHG-398 enabled debug logging. Confirming the log content.",
+     "tool_calls": [{"name": "tail_error_log", "arguments": {"host": "edge-02", "lines": 50}}]},
+    {"latency_s": 0.9, "text": "ROOT CAUSE: CHG-398 (2026-12-12) left nginx error_log at debug level and logrotate compression off on edge-02.\nEVIDENCE:\n- get_disk_usage: /var 93%, /var/log/nginx 71 GB (error.log 38 GB, error.log.1 22.5 GB), +1.6 GB/h.\n- list_recent_changes: CHG-398 'TEMP ... error_log level debug + logrotate compress off', not reverted.\n- tail_error_log: almost all lines are [debug] keepalive/alloc messages.\nFIX NOW: set error_log back to warn, restore compression, reload nginx, compress error.log.1.\nFOLLOW-UP: temporary debug changes get an owner and an expiry date."}
+  ]
+}

@@ -1,0 +1,11 @@
+[
+  {
+    "domain": "www.example.com",
+    "not_after": "2027-03-02T00:00:00Z",
+    "issuer": "Example Test CA R1",
+    "last_renewal": {
+      "at": "2026-12-02T03:00:00Z",
+      "result": "ok"
+    }
+  }
+]

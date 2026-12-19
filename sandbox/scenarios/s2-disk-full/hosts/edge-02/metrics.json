@@ -1,0 +1,27 @@
+{
+  "host": "edge-02",
+  "captured_at": "2026-12-14T09:05:00Z",
+  "simulated_latency_s": 0.05,
+  "gauges": {
+    "cpu_percent": 18.0,
+    "load1": 0.5,
+    "mem_used_percent": 44.0,
+    "nginx_error_log_lines_per_s": 2300
+  },
+  "series_5m": {
+    "var_used_percent": [
+      91.6,
+      91.9,
+      92.2,
+      92.6,
+      93.0
+    ],
+    "requests_per_s": [
+      310,
+      305,
+      298,
+      312,
+      307
+    ]
+  }
+}
